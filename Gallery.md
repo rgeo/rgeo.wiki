@@ -10,7 +10,7 @@ Uses activerecord-postgis-adapter, rgeo and rgeo-geojson on a project at Digital
 Saving geocoded points, saving polygons, encoding/decoding/validating GeoJSON, querying nearby points, building polygons for queries.
 
 ### [Seaview Sensing](http://www.seaviewsensing.com/)
-Rails/OpenLayers based data-viewer for oceanic data
+Rails/OpenLayers based [data-viewer](https://phillips.shef.ac.uk/pub/svdv/whc/) for oceanic data
 
 ![svdv-screenshot](https://user-images.githubusercontent.com/3464626/37236473-e3ae709a-23ff-11e8-81fa-998073f531b6.png)
 
