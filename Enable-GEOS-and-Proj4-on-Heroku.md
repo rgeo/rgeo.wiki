@@ -1,15 +1,17 @@
-If you need GEOS and proj.4 extensions on Heroku, you need to install those libraries via a buildpack. 
+If you need GEOS and PROJ extensions on Heroku, you need to install those libraries through a buildpack. 
 
-### Option 1: heroku-buildpack-apt
+### Option 1: Use heroku-buildpack-apt
 
-You need to add a file called `Aptfile` at the root of your repository with the following content:
+[heroku-buildpack-apt](https://elements.heroku.com/buildpacks/heroku/heroku-buildpack-apt) is an official buildpack supported by Heroku.
+
+You need to create a file called `Aptfile` at the root of your repository with the following content:
 
 ```
 libproj-dev
 libgeos-dev
 ```
 
-Make sure it ends with a newline.
+Make sure the file ends with a newline.
 
 Then you just need to add the [heroku-buildpack-apt buildpack](https://elements.heroku.com/buildpacks/heroku/heroku-buildpack-apt) at the proper position:
 
@@ -21,9 +23,16 @@ If your Heroku environment has a config variable named `LD_LIBRARY_PATH`, please
 
 Ref: http://www.diowa.com/blog/heroku/2017/08/01/using-rgeo-with-geos-on-heroku-with-apt-get
 
-### Option 2
+### Option 2: Use heroku-buildpack-vendorbinaries
 
-⚠️ Does not work at the moment
+Apt packages often contain older version of the libraries, so you may be interested in something
+newer or in compiling the master branch by yourself.
 
-If you want to build GEOS and Proj4 binaries on Heroku by yourself, take a look at this blog post: http://www.diowa.com/blog/heroku/2017/08/01/compile-libraries-on-heroku-with-vesuvius
+You can find latest GEOS and PROJ binaries built for Heroku at [Vesuvius: a Vulcan replacement](https://vesuvius.herokuapp.com/)
+
+Then you can use [heroku-buildpack-vendorbinaries](https://github.com/diowa/heroku-buildpack-vendorbinaries) buildpack, which is very similar to `heroku-buildpack-apt`.
+
+The example provided at [heroku-buildpack-vendorbinaries' readme](https://github.com/diowa/heroku-buildpack-vendorbinaries#example), contains information about this very same use case.
+
+Ref: http://www.diowa.com/blog/heroku/2017/08/01/compile-libraries-on-heroku-with-vesuvius
 
