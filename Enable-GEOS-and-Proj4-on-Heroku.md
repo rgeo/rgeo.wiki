@@ -1,6 +1,25 @@
-If you need GEOS and PROJ extensions on Heroku, you need to install those libraries through a buildpack. 
+If you need GEOS and PROJ extensions on Heroku, you need to install those libraries through a buildpack.
 
 ### Option 1: Use heroku-buildpack-apt
+
+**TL;DR**
+
+```bash
+echo 'libgeos-dev=3.7.1-1~pgdg18.04+1' > Aptfile # Use the version you want here
+echo 'libproj-dev' >> Aptfile                    # Same here, you can not pin any version as well.
+echo >> Aptfile
+git add Aptfile
+git commit -m 'Add Aptfile'
+heroku buildpacks:add --index=1 heroku-community/apt
+
+# If you already have installed the gem earlier, you will need to purge your repo cache.
+# Hence the next two lines:
+heroku plugins:install heroku-repo
+heroku repo:purge_cache
+
+git push heroku main
+heroku console <<< 'puts "RGeo is configured with Geos !" if RGeo::Geos.capi_supported?;exit'
+```
 
 [heroku-buildpack-apt](https://elements.heroku.com/buildpacks/heroku/heroku-buildpack-apt) is an official buildpack supported by Heroku.
 
@@ -11,7 +30,11 @@ libproj-dev
 libgeos-dev
 ```
 
-Make sure the file ends with a newline.
+You should also consider specifying the version to make sure it changes only if you want it. For instance for libgeos:
+
+```
+libgeos-dev=3.7.1-1~pgdg18.04+1
+```
 
 Then you just need to add the [heroku-buildpack-apt buildpack](https://elements.heroku.com/buildpacks/heroku/heroku-buildpack-apt) at the proper position:
 
@@ -20,6 +43,15 @@ $ heroku buildpacks:add --index 1 https://github.com/heroku/heroku-buildpack-apt
 ```
 
 If your Heroku environment has a config variable named `LD_LIBRARY_PATH`, please unset that.
+
+It is also really likely that you have the rgeo gem beforehand, in which case you will need to purge your application cache:
+
+```bash
+heroku plugins:install heroku-repo
+heroku repo:purge_cache
+```
+
+You can finally deploy to heroku and check if everything is alright!
 
 Ref: http://www.diowa.com/blog/heroku/2017/08/01/using-rgeo-with-geos-on-heroku-with-apt-get
 
