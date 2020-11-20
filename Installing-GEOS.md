@@ -22,20 +22,23 @@ exit 1 unless RGeo::Geos.capi_supported?
 # https://github.com/gregoiredavid/france-geojson/blob/master/departements/38-isere/departement-38-isere.geojson
 geojson = Net::HTTP.get(URI("https://raw.githubusercontent.com/gregoiredavid/france-geojson/master/departements/38-isere/departement-38-isere.geojson"))
 
-c_factory     = RGeo::Cartesian.preferred_factory
+ffi_factory   = RGeo::Cartesian.preferred_factory(native_interface: :ffi)
+capi_factory  = RGeo::Cartesian.preferred_factory
 ruby_factory  = RGeo::Cartesian.simple_factory
-c_geometry    = RGeo::GeoJSON.decode(geojson, geo_factory: c_factory).geometry
+ffi_geometry  = RGeo::GeoJSON.decode(geojson, geo_factory: ffi_factory).geometry
+capi_geometry = RGeo::GeoJSON.decode(geojson, geo_factory: capi_factory).geometry
 ruby_geometry = RGeo::GeoJSON.decode(geojson, geo_factory: ruby_factory).geometry
-c_point       = c_factory.point(5.72662, 45.18203)
+ffi_point     = ffi_factory.point(5.72662, 45.18203)
+capi_point    = capi_factory.point(5.72662, 45.18203)
 ruby_point    = ruby_factory.point(5.72662, 45.18203)
 
 Benchmark.ips do |x|
-  x.report("with GEOS") { c_geometry.contains?(c_point) }
+  x.report("with CAPI GEOS") { capi_geometry.contains?(capi_point) }
+  x.report("with FFI GEOS") { ffi_geometry.contains?(ffi_point) }
   x.report("simple ruby") { ruby_geometry.contains?(ruby_point) }
 
   x.compare!
 end
-
 ```
 
 <details>
@@ -44,15 +47,18 @@ end
 
 ```
 Warming up --------------------------------------
-           with GEOS   506.645k i/100ms
-         simple ruby    94.000  i/100ms
+      with CAPI GEOS   567.300k i/100ms
+       with FFI GEOS    73.764k i/100ms
+         simple ruby   101.000  i/100ms
 Calculating -------------------------------------
-           with GEOS      3.794M (±27.1%) i/s -     17.733M in   5.096477s
-         simple ruby    719.528  (±19.3%) i/s -      3.384k in   5.042544s
+      with CAPI GEOS      5.671M (± 0.9%) i/s -     28.365M in   5.002353s
+       with FFI GEOS    732.590k (± 1.7%) i/s -      3.688M in   5.035920s
+         simple ruby    963.703  (± 4.9%) i/s -      4.848k in   5.043617s
 
 Comparison:
-           with GEOS:  3793669.7 i/s
-         simple ruby:      719.5 i/s - 5272.44x  (± 0.00) slower
+      with CAPI GEOS:  5670783.7 i/s
+       with FFI GEOS:   732589.6 i/s - 7.74x  (± 0.00) slower
+         simple ruby:      963.7 i/s - 5884.37x  (± 0.00) slower
 ```
 </details>
 
