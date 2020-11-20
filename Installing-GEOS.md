@@ -1,12 +1,12 @@
-To better use RGeo, you will need to install [GEOS].
+The best way to use RGeo is with [GEOS] installed. It is a fairly simple process, and this guide will help you walk through the installation.
 
-## What is [GEOS] ?
+## What is [GEOS]?
 
-[GEOS] is a C++ port of the Java [JTS Topology Suite][jts]. Those are libraries that aims to help you with geometry usage.
+[GEOS] is a C++ port of the [Java JTS Topology Suite ][jts] which is an implementation of the [OGC SFS][SFS]. Essentially, they provide a convenient way to work with geometry data.
 
-## Why do I need it, since I use RGeo ?
+## Why do I need it, since I use RGeo?
 
-RGeo has a bit of ruby implemetation for some methods (for instance `Polygon#contains?`), however, the ruby implementation lacks most of the methods [GEOS] can give. Moreover, the performances given by a C++ library are much better than a Ruby gem. Here's a simple benchmark that should convince you:
+RGeo has implemented a lot of the specs in the [SFS], however, the [GEOS] library has many more features. Moreover, the C extension is much faster than pure Ruby implementations. Here are some benchmarks for reference: 
 
 ```ruby
 # frozen_string_literal: true
@@ -64,7 +64,7 @@ Comparison:
 
 ## How do I install GEOS ?
 
-Depending on your OS, use the more convenient packager manager.
+The easiest way is to use the package manager on your OS.
 
 ```bash
 # Mac OS
@@ -74,7 +74,7 @@ apt-get install libgeos-dev
 ...
 ```
 
-See https://trac.osgeo.org/geos#Binaries for more possibilities.
+You can also get binaries or build from source directly. See https://trac.osgeo.org/geos#Binaries for more possibilities.
 
 You can then check in an irb session that it is correctly binded to your `rgeo` gem:
 
@@ -88,3 +88,4 @@ If you need to install it on heroku, [there is a dedicated wiki page](https://gi
 
 [geos]: https://trac.osgeo.org/geos
 [jts]: https://www.tsusiatsoftware.net/jts/main.html
+[SFS]: https://www.ogc.org/standards/sfa
