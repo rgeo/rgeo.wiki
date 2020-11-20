@@ -69,7 +69,7 @@ Ref: http://www.diowa.com/blog/heroku/2017/08/01/compile-libraries-on-heroku-wit
 
 ### Option 3: Use [heroku-geo-buildpack]
 
-This is maybe the simplest way, but it will install `gdal` as well, which is not used by RGeo. you just have to install the buildpack in the first place as usual. And purge your repo if rgeo was already installed.
+This is the simplest method, but it also installs `gdal`, which is not used by RGeo. Just install the buildpack as usual and purge your repo if RGeo was already installed.
 
 ```bash
 heroku buildpacks:add --index=1 https://github.com/heroku/heroku-geo-buildpack.git
@@ -83,7 +83,7 @@ heroku repo:purge_cache
 heroku console <<< 'puts "RGeo is configured with Geos !" if RGeo::Geos.capi_supported?;exit'
 ```
 
-Note that checking `RGeo::Geos.supported?` might be unaccurate since this would also return true if the `geos-ffi` installed. And both the CAPI and FFI have not the same behavior, you should prefer CAPI if you can.
+Note that checking `RGeo::Geos.supported?` might be misleading since this would also return `true` if `geos-ffi` is installed. Since the CAPI and FFI do not have the same behavior, it is important to check which one you have and prefer the CAPI when possible.
 
 [heroku-buildpack-apt]: https://elements.heroku.com/buildpacks/heroku/heroku-buildpack-apt
 [heroku-buildpack-vendorbinaries]: https://github.com/diowa/heroku-buildpack-vendorbinaries
