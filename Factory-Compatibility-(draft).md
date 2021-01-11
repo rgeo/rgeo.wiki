@@ -1,3 +1,29 @@
+## Factory Compatibility
+
+RGeo defines multiple factories that can be used to create geometries, but not all factories implement the same methods. This is important to note because it can help you determine if a certain factory is appropriate for your application.
+
+### Creating the Factories
+
+There are 7 factories shown in the table which are representative of the different types of factories a user can create with RGeo. The following are included:
+
+| Factory    | Instantiation                                                                                | Description                                                                                                                               |
+| ---------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| geos       | `RGeo::Geos.factory`                                                                         | 2D Cartesian factory backed by the GEOS C API                                                                                             |
+| geos_zm    | `RGeo::Geos.factory(has_z_coordinate: true, has_m_coordinate: true)`                         | 4D Cartesian factory backed by the GEOS C API                                                                                             |
+| ffi        | `RGeo::Geos.factory(has_z_coordinate: true, has_m_coordinate: true)`                         | 2D Cartesian factory backed by the GEOS C API (via FFI)                                                                                   |
+| ffi_zm     | `RGeo::Geos.factory(has_z_coordinate: true, has_m_coordinate: true, native_interface: :ffi)` | 4D Cartesian factory backed by the GEOS C API (vi FFI)                                                                                    |
+| cartesian  | `RGeo::Cartesian.simple_factory`                                                             | 2D Cartesian factory implemented in Ruby                                                                                                  |
+| spherical  | `RGeo::Geographic.spherical_factory`                                                         | Factory with calculations performed on a spherical surface, written in Ruby                                                               |
+| projection | `RGeo::Geographic.simple_mercator_factory`                                                   | Compound factory that uses a spherical factory to create geometries, but a geos or cartesian factory for computations on a projected coordinate system |
+
+### Tested Methods
+
+The table tests all of the methods defined in the [OGC SFA v1.1](https://www.ogc.org/standards/sfa) for each geometry type. In the case of methods that require another geometry (ex. `LineString#interects?(Polygon)`), all geometry types will be tested as the parameter.
+
+_Note: This list is not exhaustive of all the methods defined by each factory. The geos factory in particular has a good amount of non-standard methods implemented. These can be found in the YARD docs._
+
+### Compatibility Table
+
 <table>
   <tr>
     <th></th>
