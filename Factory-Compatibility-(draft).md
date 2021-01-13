@@ -16,6 +16,8 @@ There are 7 factories shown in the table which are representative of the differe
 | spherical  | `RGeo::Geographic.spherical_factory`                                                         | Factory with calculations performed on a spherical surface, written in Ruby                                                               |
 | projection | `RGeo::Geographic.simple_mercator_factory`                                                   | Compound factory that uses a spherical factory to create geometries, but a geos or cartesian factory for computations on a projected coordinate system |
 
+For more information about choosing a factory, see the [Choosing a Fatory doc](https://github.com/rgeo/rgeo/wiki/Which-factory-should-I-use%3F-(draft)).
+
 ### Tested Methods
 
 The table tests all of the methods defined in the [OGC SFA v1.1](https://www.ogc.org/standards/sfa) for each geometry type. In the case of methods that require another geometry (ex. `LineString#interects?(Polygon)`), all geometry types will be tested as the parameter.
