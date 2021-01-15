@@ -1,6 +1,6 @@
-# What is a factory?
+## What is a factory?
 
-There are many ways to do geometry computation. For instance you could consider the earth as flat and use approximations, or consider it spherical and do harder computation for a more precise result. RGeo uses the [Factory method design pattern][factory_pattern-wikipedia] ([ELI5][factory_pattern-reddit]) to abstract this complexity. With that OOP pattern, you can just choose the factory you want once, and you'll be sure that you use only geographic computation correct within this factory's definition. Hence if you're coding a standard rails application, your code will look like that:
+When doing geometric computations, you need to consider not only the shapes that you're working with but also what domain the geometries exist in. For example, you could be working on an infinite 2D or 3D cartesian space, a spherical model of the earth, or a projection of the earth onto a bounded plane. For geometries to be compared with each other, they have to exist in the same domain, so they must all be created with the same "configuration." RGeo uses the [Factory method design pattern][factory_pattern-wikipedia] ([ELI5][factory_pattern-reddit]) to abstract this complexity. Using this OOP pattern, you can just choose the factory you want once, and every object created from it will have the same configuration. For example, if you're coding a standard Rails application, you could define a global factory like this:
 
 ```ruby
 # config/initializers/rgeo.rb
@@ -10,12 +10,9 @@ RGEO_FACTORY = RGeo::Cartesian.factory
 some_polygon.contains?(RGEO_FACTORY.point(42.0, 42.0))
 ```
 
-# How do I use any factory?
+And every geometry created with it will be in the same coordinate system.
 
-<!-- TODO: may be redundant with previous question -->
-Using the factory design pattern is quite straightforward: just do never instanciate your objects with `new`, but rather use your factory to create an object.
-
-# Which factories are available and which one may I choose?
+## What factories are available?
 
 <!-- NOTE: This list was initiated for RGeo 2.2.0 with the following ruby code
 
@@ -43,17 +40,79 @@ puts [
 
 -->
 
-| Factory | Usage |
+| Factory | Description |
 | ------- | ----- |
-| [`RGeo::Geographic.spherical_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geographic/interface.rb#L117) | TODO: usage summary |
-| [`RGeo::Geographic.simple_mercator_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geographic/interface.rb#L215) | TODO: usage summary |
-| [`RGeo::Geographic.projected_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geographic/interface.rb#L348) | TODO: usage summary |
-| [`RGeo::Geos.factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geos/interface.rb#L178) | Force usage of Geos, with FFI or CAPI |
-| [`RGeo::Cartesian.preferred_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/cartesian/interface.rb#L29) | Try to use Geos, but default to `RGeo::Cartesian.simple_factory` |
+| [`RGeo::Geographic.spherical_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geographic/interface.rb#L117) | Models the Earth as a sphere. Coordinates are accepted as latitudes and longitudes. |
+| [`RGeo::Geographic.simple_mercator_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geographic/interface.rb#L215) | Uses a [mercator projection][web-mercator-proj] as the underlying domain, but accepts geometries described by latitudes and longitudes for simplicity.  |
+| [`RGeo::Geographic.projected_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geographic/interface.rb#L348) | Similar to the `simple_mercator_factory`, except that the underlying projection can be specified with a [coordinate reference system WKT string][proj-wkt]. |
+| [`RGeo::Geos.factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/geos/interface.rb#L178) | Cartesian coordinate system, using either the GEOS C API or FFI. |
+| [`RGeo::Cartesian.simple_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/cartesian/interface.rb#L107) | A pure Ruby cartesian factory implementation. Lacking a lot of features that a Geos factory has. |
+| [`RGeo::Cartesian.preferred_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/cartesian/interface.rb#L29) | Tries to use `RGeo::Geos.factory`, but defaults to `RGeo::Cartesian.simple_factory`. |
 | [`RGeo::Cartesian.factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/cartesian/interface.rb#L29) | An alias for `RGeo::Cartesian.preferred_factory` |
-| [`RGeo::Cartesian.simple_factory`](https://github.com/rgeo/rgeo/blob/v2.2.0/lib/rgeo/cartesian/interface.rb#L107) | A pure Ruby implementation lacking most computation feature |
 
-If you don't know the difference between those, then you should use `RGeo::Cartesian.preferred_factory`, and if you care about performances or you want to do computation, you should [install GEOS](https://github.com/rgeo/rgeo/wiki/Installing-GEOS).
+If you don't know the difference between those, then you should use `RGeo::Cartesian.preferred_factory`, and if you care about performance or you want to do heavy computations, you should [install GEOS](https://github.com/rgeo/rgeo/wiki/Installing-GEOS).
+
+## How do I use a factory?
+
+<!-- TODO: may be redundant with previous question -->
+Once you've selected what type of factory you want from the list above, you need to define the other properties of your factory. Here's a list of some:
+
+`srid` -- Spatial Reference Identifier used to define what projection the factory is using.
+`has_z_coordinate` -- Gives all geometries created with the factory a Z-coordinate.
+`has_m_coordinate` -- Gives all geometries created with the factory an M-coordinate.
+`uses_lenient_assertions`: Specify that invalid geometries may be instantiated if set to `true`.
+
+See the documentation for a complete list for each factory.
+
+Now you can create your factory:
+
+```rb
+require 'rgeo'
+
+# create a 3D Cartesian factory with a mercator projection that allows
+# for invalid geometries to be created.
+factory = RGeo::Cartesian.preferred_factory(uses_lenient_assertions: true, has_z_coordinate: true, srid: 3857)
+```
+
+To create geometries, using the factory design pattern is quite straightforward: just do never instantiate your objects with `new`, but rather use your factory to create an object.
+
+```rb
+pt1 = factory.point(1, 1, 1)
+pt2 = factory.point(1, 2, 1)
+pt3 = factory.point(2, 2, 1)
+pt4 = factory.point(2, 1, 1)
+
+ring = factory.linear_ring([pt1, pt2, pt3, pt4, pt1])
+polygon = factory.polygon(ring)
+
+p polygon.area
+# => 1.0
+```
+
+## I'm working with data on a map. Should I just use `spherical_factory`?
+
+This question is not as straightforward as it seems. While it can be tempting to use the `spherical_factory` for any form of geographic data, it is not always appropriate. The required operations and geometries types dictate whether you should use a `spherical_factory` or a cartesian factory on a [projected coordinate system][projected-coordinate-systems].
+
+The benefits of a spherical representation are that distances between points will be correct over long distances and effects from the curvature of the Earth are accounted for. The disadvantage is that computations on a spherical surface are much harder than on a planar surface because lines are represented as arcs.
+
+Generally, I will use a spherical model when:
+- I'm working with simple geometries like `points`, `line_strings`, simple `polygons`.
+- The computations I'm performing are simple `distance`, `area`. Not complex relationships like `intersection`, `touches?`, etc.
+- Geometries I'm comparing are far apart. Note: this doesn't mean you're working with a large area, but that the comparisons you're doing take place over a large area.
+  - Cross-continental flights happen over a large distance and the comparison is from the start and end points which are far away.
+  - Examining the relationships between postal codes in a country, while over a large distance, do not happen far away since each postal code is being compared to its neighbors.
+  
+
+I will use a projected coordinate system when:
+- I'm working with complex geometries like `multi_polygons`.
+- The computations are complex.
+- The things being compared are not far away from each other.
+- Point in polygon and Geocoding applications.
+- Working in a small region.
+
 
 [factory_pattern-wikipedia]: https://en.wikipedia.org/wiki/Factory_method_pattern
 [factory_pattern-reddit]: https://www.reddit.com/r/explainlikeimfive/comments/lxbm2/eli5_factory_method_design_pattern/
+[web-mercator-proj]: https://en.wikipedia.org/wiki/Web_Mercator_projection
+[proj-wkt]: https://en.wikipedia.org/wiki/Well-known_text_representation_of_coordinate_reference_systems
+[projected-coordinate-systems]: http://www.geo.hunter.cuny.edu/~jochen/gtech201/lectures/lec6concepts/06%20-%20Projected%20coordinate%20systems.html
