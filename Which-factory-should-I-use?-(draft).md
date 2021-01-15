@@ -57,9 +57,12 @@ If you don't know the difference between those, then you should use `RGeo::Carte
 <!-- TODO: may be redundant with previous question -->
 Once you've selected what type of factory you want from the list above, you need to define the other properties of your factory. Here's a list of some:
 
-`srid` -- Spatial Reference Identifier used to define what projection the factory is using.
+`srid` -- Spatial Reference Identifier used to define what projection the factory is using. Note: just setting this will not automatically project data to this coordinate system. It is just an identifier.
+
 `has_z_coordinate` -- Gives all geometries created with the factory a Z-coordinate.
+
 `has_m_coordinate` -- Gives all geometries created with the factory an M-coordinate.
+
 `uses_lenient_assertions`: Specify that invalid geometries may be instantiated if set to `true`.
 
 See the documentation for a complete list for each factory.
@@ -69,8 +72,7 @@ Now you can create your factory:
 ```rb
 require 'rgeo'
 
-# create a 3D Cartesian factory with a mercator projection that allows
-# for invalid geometries to be created.
+# Create a 3D Cartesian factory that allows for invalid geometries to be created. Specify that geometries exist in a mercator project (srid: 3857).
 factory = RGeo::Cartesian.preferred_factory(uses_lenient_assertions: true, has_z_coordinate: true, srid: 3857)
 ```
 
@@ -89,19 +91,42 @@ p polygon.area
 # => 1.0
 ```
 
-## I'm working with data on a map. Should I just use `spherical_factory`?
+## I'm working with lat/lon data. Should I just use `spherical_factory`?
 
-This question is not as straightforward as it seems. While it can be tempting to use the `spherical_factory` for any form of geographic data, it is not always appropriate. The required operations and geometries types dictate whether you should use a `spherical_factory` or a cartesian factory on a [projected coordinate system][projected-coordinate-systems].
+This question is not as straightforward as it seems. While it can be tempting to use the `spherical_factory` for any form of geographic data, it is not always appropriate. The required operations and geometry types dictate whether you should use a `spherical_factory` or a cartesian factory in a [projected coordinate system][projected-coordinate-systems].
 
 The benefits of a spherical representation are that distances between points will be correct over long distances and effects from the curvature of the Earth are accounted for. The disadvantage is that computations on a spherical surface are much harder than on a planar surface because lines are represented as arcs.
+
+Here's an example showing the shortest path from Seattle to London on a spherical model and on a mercator projection.
+
+![geographic](https://user-images.githubusercontent.com/12189611/104756125-63870200-5729-11eb-8730-d6795b765fe8.png)
+![cartesian](https://user-images.githubusercontent.com/12189611/104756230-8b766580-5729-11eb-8f97-2aa5eb70d482.png)
+
+As you can see, they don't follow the same path. We can also check their distances in RGeo:
+
+```rb
+require 'rgeo'
+coords = [[-122.33, 47.606],[0.0, 51.5]]
+
+geo_fac = RGeo::Geographic.spherical_factory
+merc_fac = RGeo::Geographic.simple_mercator_factory
+
+geo_ls = geo_fac.line_string([geo_fac.point(coords[0][0], coords[0][1]), geo_fac.point(coords[1][0], coords[1][1])])
+merc_ls = merc_fac.line_string([merc_fac.point(coords[0][0], coords[0][1]), merc_fac.point(coords[1][0], coords[1][1])])
+
+p (merc_ls.length - geo_ls.length)/1000
+#=> 5919.95321890382
+```
+
+There is a difference of about 6,000km in the length of the line string which is obviously problematic if that needs to be accurate in your applicate. Over short distances, this problem is not as much of an issue. I generally consider "short" distances a few hundred kilometers, but this depends on how accurate you need your data to be.
 
 Generally, I will use a spherical model when:
 - I'm working with simple geometries like `points`, `line_strings`, simple `polygons`.
 - The computations I'm performing are simple `distance`, `area`. Not complex relationships like `intersection`, `touches?`, etc.
 - Geometries I'm comparing are far apart. Note: this doesn't mean you're working with a large area, but that the comparisons you're doing take place over a large area.
   - Cross-continental flights happen over a large distance and the comparison is from the start and end points which are far away.
-  - Examining the relationships between postal codes in a country, while over a large distance, do not happen far away since each postal code is being compared to its neighbors.
-  
+  - Examining the relationships between postal codes in a country, while over a large distance, do not happen far away since each postal code is being compared to its neighbors and each postal code is relatively small.
+
 
 I will use a projected coordinate system when:
 - I'm working with complex geometries like `multi_polygons`.
