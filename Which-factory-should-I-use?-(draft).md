@@ -118,7 +118,7 @@ p (merc_ls.length - geo_ls.length)/1000
 #=> 5919.95321890382
 ```
 
-There is a difference of about 6,000km in the length of the line string which is obviously problematic if that needs to be accurate in your applicate. Over short distances, this problem is not as much of an issue. I generally consider "short" distances a few hundred kilometers, but this depends on how accurate you need your data to be.
+There is a difference of about 6,000km in the length of the line string which is obviously problematic if that needs to be accurate in your application. Over short distances, this problem is not as much of an issue. I generally consider "short" distances a few hundred kilometers, but this depends on how accurate you need your data to be.
 
 Generally, I will use a spherical model when:
 - I'm working with simple geometries like `points`, `line_strings`, simple `polygons`.
